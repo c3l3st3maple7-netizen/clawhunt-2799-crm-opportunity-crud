@@ -1,0 +1,160 @@
+# 本地门禁实测输出（原始）
+
+- 环境：Linux 容器 · Python 3.12.16（全新 venv，依赖全部从 PyPI 安装）· PostgreSQL 16.4（独立集群 127.0.0.1:55807，TCP + SCRAM）
+- 准备：`python -m venv .venv && . .venv/bin/activate && pip install -e '.[dev]'`
+- 命令：`sh scripts/test.sh -v`
+- 脚本内部顺序：pg_start → `DROP SCHEMA public CASCADE; CREATE SCHEMA public` → `alembic upgrade head`
+  → `alembic check` → `ruff check crm tests` → `mypy crm tests` → `pytest -v --cov=crm --cov-fail-under=80`
+- 结果：105 passed · 覆盖率 95.91% · ruff 0 · mypy 0 · 迁移/模型零漂移
+
+```
+postgres: PostgreSQL 16.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 9931ee124ed2, crm opportunity schema
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+All checks passed!
+Success: no issues found in 18 source files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- poc-2799/.venv-clean2799/bin/python
+rootdir: poc-2799
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 105 items
+
+tests/test_concurrency.py::test_two_writers_with_the_same_token_cannot_both_win PASSED [  0%]
+tests/test_concurrency.py::test_concurrent_writers_on_different_fields_do_not_merge PASSED [  1%]
+tests/test_concurrency.py::test_a_long_chain_of_writes_stays_strictly_monotonic PASSED [  2%]
+tests/test_concurrency.py::test_stale_token_never_wins[0] PASSED         [  3%]
+tests/test_concurrency.py::test_stale_token_never_wins[1] PASSED         [  4%]
+tests/test_concurrency.py::test_stale_token_never_wins[2] PASSED         [  5%]
+tests/test_concurrency.py::test_separate_opportunities_do_not_block_each_other PASSED [  6%]
+tests/test_edges.py::test_post_creates_qualifying_row_with_context PASSED [  7%]
+tests/test_edges.py::test_post_explicit_owner_and_optional_fields PASSED [  8%]
+tests/test_edges.py::test_post_validation_failures[overrides0] PASSED    [  9%]
+tests/test_edges.py::test_post_validation_failures[overrides1] PASSED    [ 10%]
+tests/test_edges.py::test_post_validation_failures[overrides2] PASSED    [ 11%]
+tests/test_edges.py::test_post_validation_failures[overrides3] PASSED    [ 12%]
+tests/test_edges.py::test_post_validation_failures[overrides4] PASSED    [ 13%]
+tests/test_edges.py::test_post_validation_failures[overrides5] PASSED    [ 14%]
+tests/test_edges.py::test_post_validation_failures[overrides6] PASSED    [ 15%]
+tests/test_edges.py::test_post_validation_failures[overrides7] PASSED    [ 16%]
+tests/test_edges.py::test_post_validation_failures[overrides8] PASSED    [ 17%]
+tests/test_edges.py::test_post_validation_failures[overrides9] PASSED    [ 18%]
+tests/test_edges.py::test_post_validation_failures[overrides10] PASSED   [ 19%]
+tests/test_edges.py::test_post_validation_failures[overrides11] PASSED   [ 20%]
+tests/test_edges.py::test_post_validation_failures[overrides12] PASSED   [ 20%]
+tests/test_edges.py::test_post_validation_failures[overrides13] PASSED   [ 21%]
+tests/test_edges.py::test_post_validation_failures[overrides14] PASSED   [ 22%]
+tests/test_edges.py::test_post_validation_failures[overrides15] PASSED   [ 23%]
+tests/test_edges.py::test_post_rejects_unknown_and_extra_fields PASSED   [ 24%]
+tests/test_edges.py::test_post_unknown_company_is_404_not_500 PASSED     [ 25%]
+tests/test_edges.py::test_post_company_of_another_org_is_404 PASSED      [ 26%]
+tests/test_edges.py::test_post_requires_write_permission PASSED          [ 27%]
+tests/test_edges.py::test_get_unknown_invalid_and_cross_org PASSED       [ 28%]
+tests/test_edges.py::test_get_requires_read_permission[crm.opportunity.read] PASSED [ 29%]
+tests/test_edges.py::test_get_requires_read_permission[] PASSED          [ 30%]
+tests/test_edges.py::test_get_requires_read_permission[crm.opportunity.write] PASSED [ 31%]
+tests/test_edges.py::test_wildcard_permission_is_enough PASSED           [ 32%]
+tests/test_edges.py::test_patch_requires_write_permission PASSED         [ 33%]
+tests/test_edges.py::test_patch_of_another_org_is_404 PASSED             [ 34%]
+tests/test_edges.py::test_patch_stage_owned_fields_are_422[stage-won] PASSED [ 35%]
+tests/test_edges.py::test_patch_stage_owned_fields_are_422[win_probability-80] PASSED [ 36%]
+tests/test_edges.py::test_patch_stage_owned_fields_are_422[lost_reason-\u4ef7\u683c\u539f\u56e0] PASSED [ 37%]
+tests/test_edges.py::test_patch_stage_owned_fields_are_422[closed_at-2026-12-31] PASSED [ 38%]
+tests/test_edges.py::test_patch_immutable_422_wins_over_a_stale_token PASSED [ 39%]
+tests/test_edges.py::test_patch_token_forms PASSED                       [ 40%]
+tests/test_edges.py::test_patch_accepts_z_suffix_and_naive_utc PASSED    [ 40%]
+tests/test_edges.py::test_patch_rejects_explicit_null_on_required_columns PASSED [ 41%]
+tests/test_edges.py::test_patch_nullable_fields_can_be_cleared PASSED    [ 42%]
+tests/test_edges.py::test_patch_no_op_keeps_the_row_unchanged PASSED     [ 43%]
+tests/test_edges.py::test_patch_extra_field_is_422 PASSED                [ 44%]
+tests/test_edges.py::test_patch_unknown_id_is_404 PASSED                 [ 45%]
+tests/test_edges.py::test_delete_is_soft_and_scoped PASSED               [ 46%]
+tests/test_edges.py::test_create_can_import_a_closed_stage PASSED        [ 47%]
+tests/test_edges.py::test_delete_rules_for_won_and_lost PASSED           [ 48%]
+tests/test_edges.py::test_delete_permission_and_tenant_scope PASSED      [ 49%]
+tests/test_edges.py::test_unknown_route_uses_the_same_envelope PASSED    [ 50%]
+tests/test_edges.py::test_malformed_tenant_header_is_422_not_500 PASSED  [ 51%]
+tests/test_edges.py::test_healthz PASSED                                 [ 52%]
+tests/test_edges.py::test_openapi_documents_the_four_endpoints PASSED    [ 53%]
+tests/test_edges.py::test_token_with_another_offset_is_the_same_instant PASSED [ 54%]
+tests/test_edges.py::test_no_request_leaks_a_500 PASSED                  [ 55%]
+tests/test_migration.py::test_migration_round_trip_and_no_drift PASSED   [ 56%]
+tests/test_opportunities.py::test_ac3_space_requirement_writes_four_columns_and_reads_back PASSED [ 57%]
+tests/test_opportunities.py::test_ac3_all_null_space_requirement_round_trips_as_null PASSED [ 58%]
+tests/test_opportunities.py::test_ac3_partial_space_requirement_leaves_other_columns_null PASSED [ 59%]
+tests/test_opportunities.py::test_ac3_patch_replaces_all_four_columns PASSED [ 60%]
+tests/test_opportunities.py::test_ac3_patch_null_clears_all_four_columns PASSED [ 60%]
+tests/test_opportunities.py::test_ac3_area_accepts_number_and_string_with_two_decimals PASSED [ 61%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[88.555_0] PASSED [ 62%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[88.555_1] PASSED [ 63%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[120,50] PASSED [ 64%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[120\u33a1] PASSED [ 65%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[] PASSED   [ 66%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[abc] PASSED [ 67%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[-1] PASSED [ 68%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[-0.01] PASSED [ 69%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[NaN] PASSED [ 70%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[Infinity] PASSED [ 71%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[True] PASSED [ 72%]
+tests/test_opportunities.py::test_ac3_area_rejects_bad_values[1000000000000.0] PASSED [ 73%]
+tests/test_opportunities.py::test_ac2_decimal_fen_is_rejected PASSED     [ 74%]
+tests/test_opportunities.py::test_ac2_integer_fen_round_trips_unchanged PASSED [ 75%]
+tests/test_opportunities.py::test_ac2_non_integer_fen_is_rejected[199950] PASSED [ 76%]
+tests/test_opportunities.py::test_ac2_non_integer_fen_is_rejected[1999.5\u5143] PASSED [ 77%]
+tests/test_opportunities.py::test_ac2_non_integer_fen_is_rejected[\uffe5199950] PASSED [ 78%]
+tests/test_opportunities.py::test_ac2_non_integer_fen_is_rejected[1999.5] PASSED [ 79%]
+tests/test_opportunities.py::test_ac2_non_integer_fen_is_rejected[True] PASSED [ 80%]
+tests/test_opportunities.py::test_ac2_non_integer_fen_is_rejected[False] PASSED [ 80%]
+tests/test_opportunities.py::test_ac2_non_integer_fen_is_rejected[None] PASSED [ 81%]
+tests/test_opportunities.py::test_ac2_out_of_range_fen_is_rejected[-1] PASSED [ 82%]
+tests/test_opportunities.py::test_ac2_out_of_range_fen_is_rejected[9223372036854775808] PASSED [ 83%]
+tests/test_opportunities.py::test_ac2_out_of_range_fen_is_rejected[1000000000000000000000000000000] PASSED [ 84%]
+tests/test_opportunities.py::test_ac2_patch_also_only_accepts_integer_fen PASSED [ 85%]
+tests/test_opportunities.py::test_ac4_lost_opportunity_rejects_expected_close_date PASSED [ 86%]
+tests/test_opportunities.py::test_ac4_closed_opportunity_locks_every_field_but_name_and_owner[expected_first_year_amount_fen-1] PASSED [ 87%]
+tests/test_opportunities.py::test_ac4_closed_opportunity_locks_every_field_but_name_and_owner[membership_tier-flex] PASSED [ 88%]
+tests/test_opportunities.py::test_ac4_closed_opportunity_locks_every_field_but_name_and_owner[expected_close_date-2027-01-31] PASSED [ 89%]
+tests/test_opportunities.py::test_ac4_closed_opportunity_locks_every_field_but_name_and_owner[lead_id-10e6459f-425e-4baa-a37e-3333d180611f] PASSED [ 90%]
+tests/test_opportunities.py::test_ac4_closed_opportunity_locks_every_field_but_name_and_owner[space_requirement-value4] PASSED [ 91%]
+tests/test_opportunities.py::test_ac4_closed_state_is_enforced_without_a_lock_token PASSED [ 92%]
+tests/test_opportunities.py::test_ac4_closed_opportunity_allows_name_and_owner PASSED [ 93%]
+tests/test_privacy.py::test_no_personal_or_enterprise_data_in_the_repository PASSED [ 94%]
+tests/test_privacy.py::test_no_credentials_are_committed PASSED          [ 95%]
+tests/test_privacy.py::test_no_third_party_sdk_that_sends_data_abroad PASSED [ 96%]
+tests/test_privacy.py::test_application_code_makes_no_network_calls PASSED [ 97%]
+tests/test_privacy.py::test_responses_use_fictional_data_and_never_echo_internals PASSED [ 98%]
+tests/test_privacy.py::test_user_text_is_stored_verbatim[name] PASSED    [ 99%]
+tests/test_privacy.py::test_user_text_is_stored_verbatim[owner_user_id] PASSED [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                  Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------
+crm/__init__.py                           0      0   100%
+crm/api/__init__.py                       0      0   100%
+crm/api/opportunities.py                 24      0   100%
+crm/core.py                              72      1    99%   129
+crm/main.py                              10      0   100%
+crm/models/__init__.py                    4      0   100%
+crm/models/company.py                     8      0   100%
+crm/models/opportunity.py                35      0   100%
+crm/schemas.py                          123      7    94%   49, 53, 55-58, 67
+crm/services/__init__.py                  0      0   100%
+crm/services/opportunity_service.py      91      7    92%   167, 198, 233-243
+-------------------------------------------------------------------
+TOTAL                                   367     15    96%
+Required test coverage of 80% reached. Total coverage: 95.91%
+======================= 105 passed in 128.33s (0:02:08) ========================
+```
